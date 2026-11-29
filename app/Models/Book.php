@@ -35,18 +35,19 @@ class Book extends Model
     {
         return $this->belongsToMany(Genre::class);
     }
-    public function reviews(): HasMany
-{
-    return $this->hasMany(Review::class);
-}
 
-public function favoritedByUsers(): BelongsToMany
-{
-    return $this->belongsToMany(
-        User::class,
-        'favorites',
-        'book_id',
-        'user_id'
-    );
-}
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function favoritedByUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'favorites',
+            'book_id',
+            'user_id'
+        );
+    }
 }

@@ -16,6 +16,12 @@ return [
         'string' => ':attributeは:max文字以内で入力してください。',
     ],
 
+    'custom' => [
+        'name' => [
+            'required' => '氏名は必須です。',
+        ],
+    ],
+
     'attributes' => [
         'name' => 'お名前',
         'email' => 'メールアドレス',

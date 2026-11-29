@@ -36,7 +36,7 @@ class ReviewSeeder extends Seeder
                     ->where('book_id', $book->id)
                     ->exists();
 
-                if (!$exists) {
+                if (! $exists) {
                     Review::create([
                         'user_id' => $user->id,
                         'book_id' => $book->id,

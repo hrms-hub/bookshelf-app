@@ -115,8 +115,7 @@ class BookSeeder extends Seeder
                 ['isbn' => $data['isbn']],
                 array_merge($data, [
                     'user_id' => $user->id,
-                    'image_url' =>
-                        "https://placehold.co/200x300/e2e8f0/475569?text={$number}",
+                    'image_url' => "https://placehold.co/200x300/e2e8f0/475569?text={$number}",
                 ])
             );
 

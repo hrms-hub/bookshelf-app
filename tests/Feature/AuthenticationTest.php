@@ -68,7 +68,8 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
     }
-        /**
+
+    /**
      * 登録済みのメールアドレスでは会員登録できないこと
      */
     public function test_user_cannot_register_with_duplicate_email(): void
@@ -85,7 +86,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect('/register');
-        $response->assertSessionHasErrors(['email']);
+        $response->assertSessionHasErrors(['email' => 'このメールアドレスは既に登録されています。']);
 
         $this->assertGuest();
 
@@ -108,7 +109,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect('/register');
-        $response->assertSessionHasErrors(['email']);
+        $response->assertSessionHasErrors(['email' => '正しいメールアドレスを入力してください。']);
 
         $this->assertGuest();
 
@@ -130,7 +131,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect('/register');
-        $response->assertSessionHasErrors(['password']);
+        $response->assertSessionHasErrors(['password' => 'パスワードは8文字以上で入力してください。']);
 
         $this->assertGuest();
 
@@ -152,7 +153,7 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect('/register');
-        $response->assertSessionHasErrors(['password']);
+        $response->assertSessionHasErrors(['password' => 'パスワードが一致しません。']);
 
         $this->assertGuest();
 
@@ -160,7 +161,8 @@ class AuthenticationTest extends TestCase
             'email' => 'password-mismatch@example.com',
         ]);
     }
-        /**
+
+    /**
      * 正常なメールアドレスとパスワードでログインできること
      */
     public function test_user_can_login(): void
@@ -170,7 +172,9 @@ class AuthenticationTest extends TestCase
             'password' => Hash::make('BookTest123'),
         ]);
 
-        $response = $this->post('/login', [
+        $response = $this->withSession([
+            'url.intended' => url('/favorites'),
+        ])->post('/login', [
             'email' => 'login-test@example.com',
             'password' => 'BookTest123',
         ]);
@@ -186,7 +190,8 @@ class AuthenticationTest extends TestCase
 
         $this->assertAuthenticatedAs($user);
     }
-        /**
+
+    /**
      * メールアドレスの形式が不正な場合はログインできないこと
      */
     public function test_user_cannot_login_with_invalid_email(): void
@@ -267,7 +272,8 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
     }
-        /**
+
+    /**
      * ログアウトして認証状態が解除されること
      */
     public function test_user_can_logout(): void
@@ -293,7 +299,8 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
     }
-        /**
+
+    /**
      * 会員登録時に入力値が正規化されること
      */
     public function test_registration_normalizes_input(): void

@@ -3,12 +3,12 @@
 namespace Tests\Unit;
 
 use App\Models\Book;
+use App\Models\Genre;
+use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
-use App\Models\Genre;
-use App\Models\Review;
 
 class ModelRelationshipTest extends TestCase
 {
@@ -65,7 +65,8 @@ class ModelRelationshipTest extends TestCase
         $this->assertTrue($book2->user->is($user));
         $this->assertTrue($otherBook->user->is($otherUser));
     }
-        /**
+
+    /**
      * B-002：BookとGenreの多対多リレーション
      */
     public function test_book_and_genre_relationship(): void
@@ -93,7 +94,8 @@ class ModelRelationshipTest extends TestCase
         $this->assertTrue($genre2->books->contains($book));
         $this->assertFalse($otherGenre->books->contains($book));
     }
-        /**
+
+    /**
      * B-003：Book・Review・Userの関連付け
      */
     public function test_book_review_and_user_relationship(): void
@@ -130,7 +132,8 @@ class ModelRelationshipTest extends TestCase
         $this->assertTrue($user->reviews->contains($review));
         $this->assertFalse($user->reviews->contains($otherReview));
     }
-        /**
+
+    /**
      * B-004：レビューの平均評価と件数の集計
      */
     public function test_review_average_rating_and_count(): void
@@ -164,7 +167,8 @@ class ModelRelationshipTest extends TestCase
         $this->assertNull($otherResult->reviews_avg_rating);
         $this->assertEquals(0, $otherResult->reviews_count);
     }
-        /**
+
+    /**
      * B-005：書籍・レビュー削除時の関連データの確認
      */
     public function test_related_data_is_deleted_correctly(): void
