@@ -1,4 +1,6 @@
 <x-guest-layout>
+    <x-auth-session-status class="mb-4" :status="session('success')" />
+
     <form method="POST" action="{{ route('login') }}" novalidate>
         @csrf
         <!-- Email Address -->
