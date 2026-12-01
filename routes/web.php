@@ -3,6 +3,7 @@
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GenreController;
+use App\Http\Controllers\IsbnSearchController;
 use App\Http\Controllers\RankingController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\ReviewLikeController;
@@ -91,3 +92,7 @@ Route::middleware('auth')->group(function () {
         GenreController::class
     );
 });
+
+Route::get('/books/isbn/{isbn}', IsbnSearchController::class)
+    ->middleware('auth')
+    ->name('books.isbn');
