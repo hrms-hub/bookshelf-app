@@ -222,7 +222,7 @@ class BasicApiTest extends BasicFeatureTestCase
             'isbn' => ['123456789012', '123456789012A'],
             'title' => [''],
             'author' => [''],
-            'published_date' => [null, '2025-02-30'],
+            'published_date' => ['2025-02-30'],
             'genres' => [[]],
         ] as $field => $values) {
             foreach ($values as $value) {

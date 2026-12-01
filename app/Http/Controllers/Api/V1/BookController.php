@@ -77,6 +77,7 @@ class BookController extends Controller
     public function store(StoreBookRequest $request)
     {
         $validated = $request->validated();
+        $validated['published_date'] = $validated['published_date'] ?? null;
 
         $book = DB::transaction(function () use ($validated) {
             $book = Book::create(
@@ -103,6 +104,7 @@ class BookController extends Controller
     public function update(UpdateBookRequest $request, Book $book)
     {
         $validated = $request->validated();
+        $validated['published_date'] = $validated['published_date'] ?? null;
 
         $validated['description'] = $validated['description'] ?? null;
         $validated['image_url'] = $validated['image_url'] ?? null;

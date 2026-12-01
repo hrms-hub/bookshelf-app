@@ -161,7 +161,7 @@ class BasicWebTest extends BasicFeatureTestCase
         foreach ([
             'title' => ['', str_repeat('a', 256)],
             'author' => ['', str_repeat('a', 256)],
-            'published_date' => ['', '2025-02-30'],
+            'published_date' => ['2025-02-30'],
             'genres' => [[], [99999999], [
                 $data['genres'][0],
                 $data['genres'][0],

@@ -50,4 +50,12 @@ class Book extends Model
             'user_id'
         );
     }
+
+    /**
+     * 関連する読書計画
+     */
+    public function readingPlans(): HasMany
+    {
+        return $this->hasMany(ReadingPlan::class);
+    }
 }
