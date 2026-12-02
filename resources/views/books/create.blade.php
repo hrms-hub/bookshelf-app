@@ -88,12 +88,7 @@
                     document.getElementById('description').value = data.description || '';
                     document.getElementById('image_url').value = data.image_url || '';
 
-                    if (data.published_date) {
-                        const date = new Date(data.published_date);
-                        if (!isNaN(date)) {
-                            document.getElementById('published_date').value = date.toISOString().split('T')[0];
-                        }
-                    }
+                    document.getElementById('published_date').value = data.published_date || '';
 
                     successEl.textContent = '書籍情報を取得しました。';
                     successEl.classList.remove('hidden');
