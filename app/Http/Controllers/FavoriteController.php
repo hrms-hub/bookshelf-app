@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Book;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class FavoriteController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $books = $request->user()
             ->favoriteBooks()
@@ -17,7 +19,7 @@ class FavoriteController extends Controller
         return view('favorites.index', compact('books'));
     }
 
-    public function toggle(Request $request, Book $book)
+    public function toggle(Request $request, Book $book): RedirectResponse
     {
         $result = $request->user()
             ->favoriteBooks()

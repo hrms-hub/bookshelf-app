@@ -8,6 +8,7 @@ use App\Http\Requests\StoreReadingPlanRequest;
 use App\Http\Requests\UpdateReadingPlanRequest;
 use App\Models\Book;
 use App\Models\ReadingPlan;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -57,8 +58,13 @@ class ReadingPlanController extends Controller
     {
         $validated = $request->validated();
 
-        DB::transaction(function () use ($request, $validated) {
-            $plans = $request->user()->readingPlans();
+        DB::transaction(function () use ($request, $validated): void {
+            // 同一ユーザーによる同時登録を直列化する。
+            $user = User::query()
+                ->lockForUpdate()
+                ->findOrFail($request->user()->id);
+
+            $plans = $user->readingPlans();
 
             $exists = $plans
                 ->where('book_id', $validated['book_id'])
@@ -71,7 +77,7 @@ class ReadingPlanController extends Controller
                 ])->redirectTo(route('reading-plans.create'));
             }
 
-            $request->user()->readingPlans()->create([
+            $user->readingPlans()->create([
                 'book_id' => $validated['book_id'],
                 'target_date' => $validated['target_date'],
                 'status' => ReadingPlanStatus::InProgress,
@@ -97,9 +103,18 @@ class ReadingPlanController extends Controller
         UpdateReadingPlanRequest $request,
         ReadingPlan $plan
     ): RedirectResponse {
-        $plan->update([
-            'target_date' => $request->validated('target_date'),
-        ]);
+        DB::transaction(function () use ($request, $plan): void {
+            // 読了処理・期限切れ処理との競合を防止する。
+            $lockedPlan = ReadingPlan::query()
+                ->lockForUpdate()
+                ->findOrFail($plan->id);
+
+            $this->authorize('update', $lockedPlan);
+
+            $lockedPlan->update([
+                'target_date' => $request->validated('target_date'),
+            ]);
+        });
 
         return redirect()
             ->route('reading-plans.index')

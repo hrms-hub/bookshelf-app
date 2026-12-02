@@ -9,6 +9,9 @@ use App\Http\Requests\Api\V1\UpdateBookRequest;
 use App\Http\Resources\BookDetailResource;
 use App\Http\Resources\BookResource;
 use App\Models\Book;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 
@@ -17,7 +20,7 @@ class BookController extends Controller
     /**
      * 書籍一覧API
      */
-    public function index(IndexBookRequest $request)
+    public function index(IndexBookRequest $request): AnonymousResourceCollection
     {
         $validated = $request->validated();
 
@@ -58,7 +61,7 @@ class BookController extends Controller
     /**
      * 書籍詳細API
      */
-    public function show(Book $book)
+    public function show(Book $book): BookDetailResource
     {
         $book->load([
             'genres',
@@ -74,7 +77,7 @@ class BookController extends Controller
     /**
      * 書籍登録API
      */
-    public function store(StoreBookRequest $request)
+    public function store(StoreBookRequest $request): JsonResponse
     {
         $validated = $request->validated();
         $validated['published_date'] = $validated['published_date'] ?? null;
@@ -101,7 +104,7 @@ class BookController extends Controller
     /**
      * 書籍更新API
      */
-    public function update(UpdateBookRequest $request, Book $book)
+    public function update(UpdateBookRequest $request, Book $book): BookResource
     {
         $validated = $request->validated();
         $validated['published_date'] = $validated['published_date'] ?? null;
@@ -128,7 +131,7 @@ class BookController extends Controller
     /**
      * 書籍削除API
      */
-    public function destroy(Book $book)
+    public function destroy(Book $book): Response
     {
         $this->authorize('delete', $book);
 

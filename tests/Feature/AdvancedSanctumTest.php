@@ -55,6 +55,43 @@ class AdvancedSanctumTest extends BasicFeatureTestCase
         $this->assertModelExists($book);
     }
 
+    // A-019追加: 有効期限切れトークン
+    public function test_expired_token_is_rejected(): void
+    {
+        $user = User::factory()->create();
+        $book = $this->makeBook($user);
+        $data = $this->bookPayload();
+
+        $token = $user->createToken(
+            'expired-token',
+            ['*'],
+            now()->subMinute()
+        )->plainTextToken;
+
+        $this->withToken($token);
+
+        foreach (['POST', 'PUT', 'DELETE'] as $method) {
+            $url = $method === 'POST'
+                ? '/api/v1/books'
+                : '/api/v1/books/'.$book->id;
+
+            $this->json($method, $url, $data)
+                ->assertUnauthorized()
+                ->assertExactJson([
+                    'message' => '認証が必要です。',
+                ]);
+        }
+
+        $this->assertDatabaseCount('books', 1);
+
+        $this->assertDatabaseHas('books', [
+            'id' => $book->id,
+            'user_id' => $user->id,
+            'title' => $book->title,
+            'isbn' => $book->isbn,
+        ]);
+    }
+
     // A-020: 認証ユーザーによる書籍登録
     public function test_a020_valid_token_can_create_book(): void
     {

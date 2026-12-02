@@ -7,7 +7,7 @@ use Laravel\Fortify\Http\Requests\LoginRequest as FortifyLoginRequest;
 
 class LoginRequest extends FortifyLoginRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [
             Fortify::username() => 'required|string|email',
