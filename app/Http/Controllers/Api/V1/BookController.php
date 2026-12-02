@@ -79,8 +79,8 @@ class BookController extends Controller
         $validated = $request->validated();
         $validated['published_date'] = $validated['published_date'] ?? null;
 
-        $book = DB::transaction(function () use ($validated) {
-            $book = Book::create(
+        $book = DB::transaction(function () use ($request, $validated) {
+            $book = $request->user()->books()->create(
                 Arr::except($validated, ['genres'])
             );
 
@@ -130,6 +130,8 @@ class BookController extends Controller
      */
     public function destroy(Book $book)
     {
+        $this->authorize('delete', $book);
+
         DB::transaction(function () use ($book) {
             $book->delete();
         });

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use Laravel\Sanctum\Sanctum;
 
 class BasicApiTest extends BasicFeatureTestCase
 {
@@ -163,6 +164,8 @@ class BasicApiTest extends BasicFeatureTestCase
     {
         $url = '/api/v1/books/99999999';
 
+        Sanctum::actingAs(User::factory()->create());
+
         foreach (['GET', 'PUT', 'DELETE'] as $method) {
             $this->json($method, $url)
                 ->assertNotFound()
@@ -172,14 +175,14 @@ class BasicApiTest extends BasicFeatureTestCase
         }
     }
 
-    // B-047: 認証なし書籍登録API
-    public function test_b047_public_api_can_create_book(): void
+    // B-047: 認証済み書籍登録API
+    public function test_b047_authenticated_api_can_create_book(): void
     {
         $user = User::factory()->create();
 
-        $data = array_merge($this->bookPayload(), [
-            'user_id' => $user->id,
-        ]);
+        Sanctum::actingAs($user);
+
+        $data = $this->bookPayload();
 
         $response = $this->postJson('/api/v1/books', $data)
             ->assertCreated()
@@ -205,7 +208,6 @@ class BasicApiTest extends BasicFeatureTestCase
             'genre_id' => $data['genres'][0],
         ]);
 
-        $this->assertGuest();
     }
 
     // B-048: 書籍登録APIの入力エラー
@@ -213,12 +215,12 @@ class BasicApiTest extends BasicFeatureTestCase
     {
         $user = User::factory()->create();
 
-        $data = array_merge($this->bookPayload(), [
-            'user_id' => $user->id,
-        ]);
+        Sanctum::actingAs($user);
+
+        $data = $this->bookPayload();
 
         foreach ([
-            'user_id' => [99999999, null],
+            'user_id' => [99999999, null, $user->id],
             'isbn' => ['123456789012', '123456789012A'],
             'title' => [''],
             'author' => [''],
@@ -255,10 +257,11 @@ class BasicApiTest extends BasicFeatureTestCase
         $this->assertDatabaseCount('books', 1);
     }
 
-    // B-049: 認証なし書籍更新API
-    public function test_b049_public_api_can_update_book(): void
+    // B-049: 認証済み書籍更新API
+    public function test_b049_authenticated_api_can_update_book(): void
     {
         $book = $this->makeBook();
+        Sanctum::actingAs($book->user);
         $data = $this->bookPayload();
 
         $data['isbn'] = $book->isbn;
@@ -288,6 +291,7 @@ class BasicApiTest extends BasicFeatureTestCase
     public function test_b050_api_cannot_change_book_owner(): void
     {
         $book = $this->makeBook();
+        Sanctum::actingAs($book->user);
         $other = User::factory()->create();
 
         $data = $this->bookPayload();
@@ -306,10 +310,11 @@ class BasicApiTest extends BasicFeatureTestCase
         $this->assertSame($book->title, $updated->title);
     }
 
-    // B-051: 認証なし書籍削除API
-    public function test_b051_public_api_can_delete_book(): void
+    // B-051: 認証済み書籍削除API
+    public function test_b051_authenticated_api_can_delete_book(): void
     {
         $book = $this->makeBook();
+        Sanctum::actingAs($book->user);
         $genre = $book->genres()->firstOrFail();
         $review = $this->makeReview($book);
 

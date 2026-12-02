@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Validation\ValidationException;
@@ -29,6 +30,12 @@ class Handler extends ExceptionHandler
             return parent::render($request, $e);
         }
 
+        if ($e instanceof AuthenticationException) {
+            return response()->json([
+                'message' => '認証が必要です。',
+            ], 401);
+        }
+
         if ($e instanceof ValidationException) {
             return response()->json([
                 'message' => '入力内容を確認してください。',
@@ -48,6 +55,12 @@ class Handler extends ExceptionHandler
         $request->headers->set('Accept', 'application/json');
 
         $response = parent::render($request, $e);
+
+        if ($response->getStatusCode() === 403) {
+            return response()->json([
+                'message' => 'この操作を行う権限がありません。',
+            ], 403);
+        }
 
         if ($response->getStatusCode() >= 500) {
             return response()->json([
