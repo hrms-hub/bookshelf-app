@@ -4,6 +4,7 @@ use App\Http\Controllers\BookController;
 use App\Http\Controllers\FavoriteController;
 use App\Http\Controllers\GenreController;
 use App\Http\Controllers\IsbnSearchController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RankingController;
 use App\Http\Controllers\ReadingPlanController;
 use App\Http\Controllers\ReadingReportController;
@@ -131,3 +132,13 @@ Route::middleware('auth')->group(function () {
 Route::get('/reports', [ReadingReportController::class, 'index'])
     ->middleware('auth')
     ->name('reports.index');
+
+// 通知一覧・既読管理
+Route::middleware('auth')->group(function () {
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications.index');
+
+    Route::post('/notifications/{id}/read', [NotificationController::class, 'read'])
+        ->whereUuid('id')
+        ->name('notifications.read');
+});
