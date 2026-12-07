@@ -113,129 +113,7 @@ flowchart TD
 現在のマイグレーションファイルに基づく、
 基本機能および応用機能のデータベース構成です。
 
-```mermaid
-erDiagram
-
-    users ||..o{ books : registers
-    users ||..o{ reviews : writes
-    users ||--o{ favorites : adds
-    users ||--o{ review_likes : likes
-    users ||..o{ reading_plans : creates
-
-    books ||--o{ book_genre : belongs
-    genres ||--o{ book_genre : contains
-
-    books ||..o{ reviews : receives
-    books ||--o{ favorites : receives
-    books ||..o{ reading_plans : targets
-
-    reviews ||--o{ review_likes : receives
-
-    reading_plans ||..o{ reading_plan_reminder_logs : records
-
-    users ||..o{ notifications : receives
-    users ||..o{ personal_access_tokens : owns
-
-    users {
-        bigint id PK
-        varchar name
-        varchar email UK
-        timestamp email_verified_at "nullable"
-        varchar password
-        varchar remember_token "nullable"
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    books {
-        bigint id PK
-        bigint user_id FK
-        varchar title
-        varchar author
-        varchar isbn UK
-        date published_date "nullable"
-        text description "nullable"
-        varchar image_url "nullable"
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    genres {
-        bigint id PK
-        varchar name UK
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    book_genre {
-        bigint book_id PK, FK
-        bigint genre_id PK, FK
-    }
-
-    reviews {
-        bigint id PK
-        bigint user_id FK
-        bigint book_id FK
-        tinyint rating
-        text comment
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    favorites {
-        bigint user_id PK, FK
-        bigint book_id PK, FK
-    }
-
-    review_likes {
-        bigint user_id PK, FK
-        bigint review_id PK, FK
-    }
-
-    reading_plans {
-        bigint id PK
-        bigint user_id FK
-        bigint book_id FK
-        date target_date
-        varchar status
-        timestamp completed_at "nullable"
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    reading_plan_reminder_logs {
-        bigint id PK
-        bigint reading_plan_id FK
-        varchar reminder_type
-        date target_date
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    notifications {
-        uuid id PK
-        varchar type
-        varchar notifiable_type
-        bigint notifiable_id
-        text data
-        timestamp read_at "nullable"
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    personal_access_tokens {
-        bigint id PK
-        varchar tokenable_type
-        bigint tokenable_id
-        varchar name
-        varchar token UK
-        text abilities "nullable"
-        timestamp last_used_at "nullable"
-        timestamp expires_at "nullable"
-        timestamp created_at
-        timestamp updated_at
-    }
-```
+![BookShelf ER図](docs/images/BookShelf_ER_diagram.png)
 
 ER図の実線は識別関連、破線は非識別関連を表します。
 中間テーブルでは外部キーが複合主キーの一部となるため、
@@ -287,9 +165,15 @@ Laravelのポリモーフィックリレーションを使用しています。
 これらのリレーションは論理的な関連であり、
 通常の外部キー制約ではありません。
 
-ER図では主要機能に関連するテーブルを掲載しています。
-Laravel標準のpassword_reset_tokens、failed_jobs、
-マイグレーション管理用のmigrationsは省略しています。
+ER図には基本機能・応用機能に関連するテーブルと、
+Laravel標準のpassword_reset_tokens、failed_jobsを含む
+合計13テーブルを掲載しています。
+
+マイグレーション管理用のmigrationsテーブルは省略しています。
+
+ER図の点線は論理的なポリモーフィック関連を表します。
+PKは主キー、FKは外部キー、UKは一意制約、
+IDXはインデックス、NはNULL許容を表します。
 
 ## 使用技術
 
