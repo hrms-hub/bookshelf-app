@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\IsbnSearchRequest;
 use App\Services\GoogleBooksService;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
@@ -13,14 +14,10 @@ class IsbnSearchController extends Controller
      * ISBN検索結果をJSON形式で返す。
      */
     public function __invoke(
-        string $isbn,
+        IsbnSearchRequest $request,
         GoogleBooksService $service
     ): JsonResponse {
-        if (! preg_match('/\A[0-9]{13}\z/', $isbn)) {
-            return response()->json([
-                'error' => 'ISBNは13桁の数字で入力してください。',
-            ], 422);
-        }
+        $isbn = $request->validated('isbn');
 
         try {
             $book = $service->searchByIsbn($isbn);

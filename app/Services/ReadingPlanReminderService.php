@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\DB;
 
 class ReadingPlanReminderService
 {
+    /**
+     * 読書計画の期限切れ処理とリマインダー通知を実行する。
+     *
+     * @return array{expired: int, notifications: int}
+     */
     public function run(): array
     {
         $today = today()->toImmutable();

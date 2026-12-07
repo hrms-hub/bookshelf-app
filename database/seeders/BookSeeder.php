@@ -11,7 +11,7 @@ class BookSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::firstOrFail();
+        $users = User::all();
 
         $books = [
             [
@@ -114,7 +114,7 @@ class BookSeeder extends Seeder
             $book = Book::firstOrCreate(
                 ['isbn' => $data['isbn']],
                 array_merge($data, [
-                    'user_id' => $user->id,
+                    'user_id' => $users->random()->id,
                     'image_url' => "https://placehold.co/200x300/e2e8f0/475569?text={$number}",
                 ])
             );
